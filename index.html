@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing Monster 듣기</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#5b3fa0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2a1f4a);--bg2:light-dark(#fffaf0,#2a1f4a);--ink:light-dark(#2b1a4d,#fff4d6);--card:light-dark(#fff,#3b2d63);--soft:light-dark(#6b5b8a,#c9bbe6);--floor:light-dark(#5b3fa0,#160e2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans KR",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3,button,label{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400}h1,h2,h3,p{margin:0}
+button{color:inherit;border:0;background:none;cursor:pointer;font-size:17px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid #2b6cff;outline-offset:2px}
+.wrap{max-width:1140px;margin:auto;padding-inline:max(16px,3vw)}
+.dark{background:#2b1a4d;color:#fff;border-radius:14px;min-height:48px;padding:8px 18px;font-size:18px}
+.line{border:2px solid currentColor;border-radius:14px;min-height:48px;padding:6px 16px}
+.go{background:#ff7b7b;color:#2b1a4d;border-radius:16px;min-height:60px;font-size:24px;box-shadow:0 4px 0 #2b1a4d40}.go:disabled{opacity:.6}
+input[type=text]{width:100%;font:400 25px Jua,"IBM Plex Sans KR",sans-serif;color:var(--ink);background:var(--bg2);border:3px solid var(--ink);border-radius:16px;padding:10px 16px;min-height:60px}
+body:not([data-view=gate]) .v-gate,body:not([data-view=cover]) .v-cover,body:not([data-view=books]) .v-books,body:not([data-view=listen]) .v-listen,body:not([data-view=teacher]) .v-teacher{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="gate">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="spk" viewBox="0 0 120 120"><path d="M30 104v12M90 104v12" stroke="#2b1a4d" stroke-width="9" stroke-linecap="round"/><rect x="14" y="10" width="92" height="98" rx="20" fill="var(--k)"/><path d="M86 10a20 20 0 0 1 20 20v58a20 20 0 0 1-20 20z" fill="#2b1a4d" opacity=".16"/><circle cx="42" cy="36" r="10" fill="#fff"/><circle cx="76" cy="36" r="10" fill="#fff"/><circle cx="44" cy="38" r="5" fill="#2b1a4d"/><circle cx="78" cy="38" r="5" fill="#2b1a4d"/><circle cx="59" cy="76" r="25" fill="#2b1a4d"/><circle cx="59" cy="76" r="16" fill="#6d5aa0"/><circle cx="59" cy="76" r="7" fill="#ffd23f"/></symbol></svg>
+<style>
+#cover{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;text-align:center;overflow:hidden}
+#cover h1{font-size:clamp(44px,10.5vw,96px);line-height:1;padding:clamp(24px,5vh,56px) 12px 0}
+.band{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,3vw,34px);margin-top:14px}
+.band svg{width:clamp(88px,17vw,160px);height:auto;overflow:visible;margin-bottom:-6px;animation:b 1.1s ease-in-out infinite alternate;transform-origin:50% 100%}
+.band svg:nth-child(2){width:clamp(112px,22vw,206px);animation-delay:-.5s}.band svg:nth-child(3){animation-delay:-.8s}
+@keyframes b{to{transform:scale(1.03,.95)}}
+.floor{flex:1;background:var(--floor);padding:26px 16px 24px;color:#fff}
+form{max-width:480px;margin:auto;background:var(--card);color:var(--ink);border-radius:26px;padding:22px;box-shadow:0 7px 0 #0003;display:grid;gap:12px;text-align:left}
+form label{font-size:25px;line-height:1.2}.msg:empty{display:none}
+#yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tbtn{margin-top:18px;font-size:16px}
+</style>
+<section id="cover" class="v-cover">
+<h1>Writing Monster</h1>
+<div class="band" aria-hidden="true"><svg style="--k:#ff9f43" viewBox="0 0 120 120"><use href="#spk"/></svg><svg style="--k:#5fd08a" viewBox="0 0 120 120"><use href="#spk"/></svg><svg style="--k:#ff7b7b" viewBox="0 0 120 120"><use href="#spk"/></svg></div>
+<div class="floor"><form id="f"><label for="sid">아이디를 쓰세요</label><input id="sid" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go" id="go">시작</button><p id="lmsg" class="msg" role="status"></p><div id="yn" hidden><button type="button" class="go" id="yes">네, 시작</button><button type="button" class="line" id="no">다시 쓰기</button></div></form>
+<button class="line" id="tbtn">선생님</button></div>
+</section>
+<style>
+.top{display:flex;align-items:center;gap:16px;padding-block:18px 14px}
+.top>svg{flex:none;width:clamp(64px,10vw,96px);height:auto}
+.top h1{font-size:clamp(25px,4.6vw,42px);line-height:1.1}
+.who{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px}.who b{font:400 21px Jua,sans-serif;margin-right:4px}
+@media(max-width:760px){.top{flex-wrap:wrap}.top>div:not(.who){flex:1}.who{width:100%}.who b{margin-right:auto}}
+#shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.5vw,28px);padding-block:10px 40px}
+#shelf button{position:relative;background:var(--k);color:#2b1a4d;border-radius:10px 26px 26px 10px;padding:20px 12px 20px 26px;box-shadow:0 8px 0 #2b1a4d40;text-align:center}
+#shelf button::before{content:"";position:absolute;inset:0 auto 0 0;width:15px;background:#2b1a4d33;border-radius:10px 0 0 10px}
+#shelf span{display:block;font-size:clamp(17px,2.4vw,24px)}#shelf b{display:block;font-weight:400;font-size:clamp(76px,13vw,132px);line-height:1}
+#shelf svg{width:62%;max-width:150px;height:auto}
+#shelf small{display:block;background:#fff;border-radius:12px;padding:8px 6px;margin-top:12px;font:600 15px/1.35 "IBM Plex Sans KR",sans-serif}
+@media(max-width:560px){#shelf{grid-template-columns:minmax(0,1fr)}#shelf button{display:grid;grid-template-columns:auto auto 1fr;gap:0 14px;align-items:center;text-align:left}#shelf svg{width:76px;grid-row:1/3}#shelf b{font-size:76px;grid-row:1/3}#shelf small{margin-top:4px}}
+</style>
+<section class="v-books wrap"><div class="top"><div><h1>어떤 책을 공부할까요?</h1><p id="hi"></p></div><div class="who"><b></b><button class="dark out">끝내기</button></div></div><div id="shelf"></div></section>
+<header class="v-listen wrap top"><svg id="hs" viewBox="0 0 120 120" aria-hidden="true"><use href="#spk"/></svg><div><h1 id="title"></h1><p>책에서 스피커 옆의 번호를 찾아 누르세요. 듣고 따라서 말하기를 3회 반복하세요.</p></div><div class="who"><b></b><button class="line" id="back">책 고르기</button><button class="dark out">끝내기</button></div></header>
+<style>
+#units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;padding-bottom:24px}
+article{background:var(--card);border-radius:22px;padding:12px;box-shadow:0 5px 0 #2b1a4d26}
+article h2{display:flex;align-items:center;gap:10px;font-size:21px;line-height:1.2;margin-bottom:10px}
+article h2 span{flex:none;background:var(--k);color:#2b1a4d;border-radius:10px;padding:5px 10px;font-size:17px}
+article div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+article button{background:var(--k);color:#2b1a4d;border-radius:16px;padding:10px 2px 8px;line-height:1.15;box-shadow:0 4px 0 #2b1a4d40}
+article b{display:block;font-weight:400;font-size:36px;line-height:1}
+article small{display:block;font:600 14px/1.35 "IBM Plex Sans KR",sans-serif}
+article button[aria-pressed=true]{background:#2b1a4d;color:#fff;transform:translateY(3px);box-shadow:none;outline:3px solid var(--k);outline-offset:2px}
+article button:disabled{background:light-dark(#e6e0ef,#54437f);color:var(--ink);box-shadow:none;cursor:default}
+.dots{display:flex;justify-content:center;gap:5px;margin-top:6px}
+.dots i{width:13px;height:13px;border-radius:50%;border:2px solid currentColor}.dots i.f{background:currentColor}
+[aria-pressed=true] .dots{color:#ffd23f}
+</style>
+<main id="units" class="v-listen wrap"></main>
+<style>
+#bar{position:sticky;bottom:0;background:#2b1a4d;color:#fff;padding:12px 0 14px;border-top:5px solid var(--k,#ff7b7b)}
+.now{display:flex;align-items:center;gap:12px}
+#num{flex:none;background:var(--k,#ff7b7b);color:#2b1a4d;border-radius:12px;font:400 26px/1 Jua,sans-serif;padding:9px 12px}
+#now{flex:1;font:400 18px/1.25 Jua,sans-serif}
+.seek{display:flex;align-items:center;gap:10px;font-size:14px;font-variant-numeric:tabular-nums}
+.seek input{flex:1;height:44px;margin:0;accent-color:var(--k,#ff7b7b)}
+.keys{display:grid;grid-template-columns:1.6fr 1.3fr repeat(3,1fr);gap:8px}
+.keys button{background:#4a3676;border-radius:12px;min-height:48px;padding:4px}
+.keys #play{background:#ffd23f;color:#2b1a4d;font-size:21px}.keys [aria-pressed=true]{background:#fff;color:#2b1a4d}
+#count{flex:none;display:flex;align-items:center;gap:7px;font:400 17px Jua,sans-serif}
+#count b{width:34px;height:34px;border-radius:50%;border:3px solid #7d68ad;display:grid;place-items:center;font-weight:400;color:#cfc2ec}
+#count b.f{background:#ffd23f;border-color:#ffd23f;color:#2b1a4d}
+#count b.n{border-color:#ffd23f;color:#ffd23f;animation:p 1.1s ease-in-out infinite alternate}@keyframes p{to{transform:scale(1.14)}}
+#msg:not(:empty){padding-top:8px;font-size:15px}
+@media(max-width:560px){.keys{grid-template-columns:repeat(6,minmax(0,1fr))}.keys button{grid-column:span 2;min-height:44px}.keys #play,.keys #three{grid-column:span 3}#now{font-size:16px}#count{gap:5px}#count b{width:30px;height:30px}}
+</style>
+<section id="bar" class="v-listen" aria-label="플레이어"><div class="wrap">
+<div class="now"><span id="num">01</span><p id="now"></p><div id="count" role="img"></div></div>
+<div class="seek"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="재생 위치"><span id="dur">0:00</span></div>
+<div class="keys"><button id="play">듣기</button><button id="three" aria-pressed="true">3번 반복</button><button data-r="0.75">느리게</button><button data-r="1">보통</button><button data-r="1.25">빠르게</button></div>
+<p id="msg" role="status"></p>
+</div></section>
+<audio id="audio" preload="metadata"></audio>
+<style>
+.gate{padding-top:12vh}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:22px 12px}
+.head h1{font-size:34px;margin-right:auto}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px}.seg button{border-radius:11px;min-height:44px;padding:4px 14px}
+.seg [aria-pressed=true]{background:#2b1a4d;color:#fff}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;margin-bottom:14px}
+.leg span::before{content:"";display:inline-block;width:16px;height:16px;border-radius:5px;margin-right:6px;vertical-align:-3px;background:var(--x);border:1px solid #2b1a4d}
+.st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px 22px;background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:12px}
+.st h3{font-size:25px;line-height:1.2;overflow-wrap:anywhere}
+.st p,.st details{font-size:15px;color:var(--soft)}.st .t{font:400 21px/1.35 Jua,sans-serif;color:var(--ink)}
+summary{cursor:pointer;min-height:44px;line-height:44px;text-decoration:underline}
+.st details{grid-column:1/-1;border-top:2px solid light-dark(#efe8f7,#54437f);order:1}.ask{order:2}
+details h4{font:600 16px/1.4 "IBM Plex Sans KR",sans-serif;color:var(--ink);margin:6px 0}
+details ul{margin:0 0 12px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:6px 12px}
+details li{display:flex;gap:10px;align-items:center;background:var(--bg2);border-radius:10px;padding:7px 12px;color:var(--ink);white-space:pre-wrap}
+details time{flex:none;width:76px;font-variant-numeric:tabular-nums}details li b{flex:none}details em{margin-left:auto;font-style:normal;font-weight:600}details .no{color:var(--soft);font-weight:400}
+.bk+.bk{margin-top:12px}.bk p{color:var(--ink);font-weight:600;margin-bottom:4px}
+.cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.cells span{text-align:center;font:600 15px/1.2 "IBM Plex Sans KR",sans-serif;border-radius:7px;padding:5px 0;min-height:44px;border:1px solid light-dark(#cbbfdd,#7763a5);color:var(--soft)}
+.cells small{display:block;font:400 13px/1.25 "IBM Plex Sans KR",sans-serif;font-variant-numeric:tabular-nums}@media(max-width:760px){.cells{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.cells .l1{background:#ffe99a;color:#2b1a4d}.cells .l2{background:#ffb84d;color:#2b1a4d}.cells .l3{background:light-dark(#2b1a4d,#fff4d6);color:light-dark(#fff,#2b1a4d)}
+.del{font-size:15px;min-height:44px;padding:0;text-decoration:underline;color:var(--soft)}
+.ask{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}.ask input[type=text]{font-size:17px;min-height:48px;padding:6px 12px;flex:1 1 180px;width:auto}
+#tmsg:not(:empty){background:var(--card);border-radius:20px;padding:22px}
+@media(max-width:640px){.st{grid-template-columns:minmax(0,1fr)}.head h1{width:100%}#tback{margin-left:auto}}
+</style>
+<section class="v-gate wrap gate"><form id="gf"><label for="gate">학원 암호를 쓰세요</label><p>이 컴퓨터에서 처음 한 번만 넣으면 돼요.</p><input id="gate" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go" id="ggo">확인</button><p id="gmsg" class="msg" role="status"></p></form></section>
+<main class="v-teacher wrap">
+<div class="head"><h1>학습 기록</h1><div class="seg" id="range"><button data-d="0">오늘</button><button data-d="6">7일</button><button data-d="29">30일</button></div><button class="dark" id="tback">나가기</button></div>
+<div class="leg"><b>교재 번호와 마지막으로 들은 시간</b><span style="--x:#ffe99a">1번</span><span style="--x:#ffb84d">2번</span><span style="--x:light-dark(#2b1a4d,#fff4d6)">3번 이상</span></div>
+<p id="tmsg" role="status"></p><div id="list"></div>
+</main>
+<script type="module">
+{
+// 책 정보. ready: 음성이 들어 있는 마지막 번호. audio/b1~b3 폴더에 학원 암호로 잠긴 채로 있다
+const PAGE=[10,18,26,34,42,52,60,68,76,84];
+const BOOK={1:{k:'#ff9f43',ready:30,u:['Ready for School','Dear Dad','Sports Day','My Monster Friend','My Friends','My Family','Dear Mom','Always Together','In the Ocean',"Today's Look"]},
+2:{k:'#5fd08a',ready:30,u:['Playground Fun','Dear Genie','My Super Parents','Superstar Concert','My Town Bus','The King of the Animals','My Secret Recipe','Character Sketch','Camping Day','Food Report']},
+3:{k:'#ff7b7b',ready:30,u:['Strange House','I Am Brave!','Healthy Family','Surprise Gifts','On Vacation','My Dream Jobs','Weather Forecast','Plans for Tomorrow','My Adventures','My Food Diary']}};
+const PART=['단어','문장','만화'],COL=['#ff8a8a','#5fd0f5','#ffab57','#c9a4ff','#7fe0a8'];
+const $=i=>document.getElementById(i),$$=q=>[...document.querySelectorAll(q)],a=$('audio'),two=n=>String(n).padStart(2,'0');
+const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+two(Math.floor(s%60)):'0:00';
+const day=(d=new Date())=>`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`;
+const view=v=>{document.body.dataset.view=v;scrollTo(0,0)},cur$=()=>document.body.dataset.view;
+let me=null,B=null,rate=1,cur=1,round=0,three=true,db=null;
+
+// ---- 학습 화면 ----
+let btns=[];
+function openBook(n){
+ B=me.books[n];const k=BOOK[n];$('title').textContent=`Writing Monster ${n} 듣기`;$('hs').style.setProperty('--k',k.k);
+ $('units').innerHTML=k.u.map((t,u)=>`<article style="--k:${COL[u%5]}"><h2><span>Unit ${u+1}</span>${t}</h2><div>${PART.map((x,j)=>{const m=u*3+j+1,off=m>k.ready;return `<button data-n="${m}"${off?' disabled':''}><b>${two(m)}</b><small>${x}<br>${off?'준비 중':PAGE[u]+j*2+'쪽'}</small><span class="dots"><i></i><i></i><i></i></span></button>`}).join('')}</div></article>`).join('');
+ btns=$$('[data-n]');load(1);$('msg').textContent=!k.ready?'이 책은 음성을 준비하고 있어요.':me.off?'지금은 기록이 저장되지 않아요. 듣기는 할 수 있어요.':'';
+ $('play').disabled=!k.ready;draw();view('listen');
+}
+function draw(){
+ const on=!a.paused,u=Math.floor((cur-1)/3),j=(cur-1)%3;
+ for(const b of btns){const n=+b.dataset.n,c=B.done[n]||0;b.setAttribute('aria-pressed',n===cur&&on);b.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('f',k<c));b.setAttribute('aria-label',`${n}번 ${PART[(n-1)%3]}, ${c}번 들음`)}
+ $('bar').style.setProperty('--k',COL[u%5]);$('num').textContent=two(cur);
+ $('now').textContent=`Unit ${u+1} ${BOOK[B.n].u[u]}, ${PART[j]} (${PAGE[u]+j*2}쪽)`;
+ $('play').textContent=on?'멈춤':round===3?'다시 듣기':'듣기';
+ $('count').innerHTML=[0,1,2].map(k=>`<b class="${k<round?'f':k===round&&on?'n':''}">${k+1}</b>`).join('');
+ $('count').setAttribute('aria-label',`3번 중 ${round}번 들음`);
+ $$('[data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===rate));
+}
+function tick(){$('seek').value=a.duration?a.currentTime/a.duration*100:0;$('cur').textContent=fmt(a.currentTime);$('dur').textContent=fmt(a.duration)}
+let AES=null,TOK='';const cache=new Map();
+async function open_(url){const f=await fetch(url);if(!f.ok)throw 0;const b=new Uint8Array(await f.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},AES,b.subarray(12))}
+function sound(n,i){const p=`audio/b${n}/${two(i)}.bin`;if(!cache.has(p)){cache.set(p,open_(p).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))));cache.get(p).catch(()=>cache.delete(p))}return cache.get(p)}
+let want=0,ready=Promise.resolve();
+function load(n){clock(false);a.pause();cur=n;const c=B.done[n]||0;round=c<3?c:0;a.removeAttribute('src');a.load();const w=++want;ready=n<=BOOK[B.n].ready?sound(B.n,n).then(u=>{if(w===want){a.src=u;a.defaultPlaybackRate=a.playbackRate=rate}},()=>{if(w===want)$('msg').textContent=`${two(n)}번 음성을 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.`}):Promise.resolve();$('msg').textContent='';tick()}
+async function start(){if(round===3)round=0;const w=want;await ready;if(w!==want||!B||!a.getAttribute('src'))return;a.play().catch(e=>{if(e.name!=='AbortError'&&!a.error)$('msg').textContent='재생이 안 돼요. 한 번 더 눌러 주세요.'})}
+$('units').onclick=e=>{const b=e.target.closest('[data-n]');if(!b||b.disabled)return;const n=+b.dataset.n;if(n===cur&&!a.paused)a.pause();else{if(n!==cur||a.error||!a.getAttribute('src'))load(n);start();draw()}};
+$('play').onclick=()=>a.paused?start():a.pause();
+$('three').onclick=()=>{three=!three;$('three').setAttribute('aria-pressed',three)};
+$('seek').oninput=e=>{if(a.duration){a.currentTime=e.target.value/100*a.duration;tick()}};
+$$('[data-r]').forEach(b=>b.onclick=()=>{rate=+b.dataset.r;a.defaultPlaybackRate=a.playbackRate=rate;draw()});
+// 소리가 나는 동안만 재는 시계
+let t0=0;
+function clock(on){if(t0&&B){B.p+=(Date.now()-t0)/1000;B.end=Date.now();if(B.tr[cur])B.tr[cur].e=B.end;B.changed=true}t0=on?Date.now():0}
+a.onplaying=()=>{if(B){B.tr[cur]??={a:Date.now(),e:Date.now(),c:0};clock(true)}};a.onwaiting=()=>clock(false);
+a.onplay=()=>{if(B)draw()};
+a.onpause=()=>{clock(false);if(B){draw();if(!a.ended)save(B)}};
+a.ontimeupdate=a.onloadedmetadata=tick;
+a.onended=()=>{clock(false);if(!B)return;round=Math.min(3,round+1);B.done[cur]=(B.done[cur]||0)+1;B.dirty[cur]=B.done[cur];if(B.tr[cur])B.tr[cur].c++;B.changed=true;save(B);if(three&&round<3)start();draw()};
+a.onerror=()=>{if(B&&a.getAttribute('src'))$('msg').textContent=`${two(cur)}번 음성을 불러오지 못했어요. 선생님께 알려 주세요.`};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&B&&t0){clock(true);save(B)}});
+
+// ---- 저장: students/{key}, logs/{key}_{날짜}[_{책}] ----
+const V='https://www.gstatic.com/firebasejs/12.4.0/';
+let auth=null,A=null;
+const dbReady=(async()=>{try{
+ const[ap,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-firestore.js')]);
+ const app=ap.initializeApp({apiKey:'AIzaSyAAbYjbaJ9fjqi4NUje7L_vMM38hX8hSO8',authDomain:'writing-monster.firebaseapp.com',projectId:'writing-monster',appId:'1:788372982840:web:41d96373c3ef8035e82acd'});
+ const fs=F.getFirestore(app),P=p=>`a/${TOK}/${p}`,S=d=>({id:d.id,exists:d.exists(),data:()=>d.data(),metadata:d.metadata}),Q=q=>({docs:q.docs.map(S)});
+ const col=q=>({where:(...w)=>col(F.query(q,F.where(...w))),orderBy:(...o)=>col(F.query(q,F.orderBy(...o))),limit:n=>col(F.query(q,F.limit(n))),get:async()=>Q(await F.getDocs(q)),onSnapshot:(ok,bad)=>F.onSnapshot(q,x=>ok(Q(x)),bad)});
+ db={app,collection:p=>col(F.collection(fs,P(p))),doc:p=>{const r=F.doc(fs,P(p));return{get:async()=>S(await F.getDoc(r)),set:d=>F.setDoc(r,d),merge:d=>F.setDoc(r,d,{merge:true}),delete:()=>F.deleteDoc(r)}}};
+}catch(e){db=null}return db})();
+const limit=(p,ms=10000)=>Promise.race([p,new Promise((_,x)=>setTimeout(()=>x({code:'timeout'}),ms))]);
+const clean=v=>v.normalize('NFC').replace(/\s+/g,'').toLowerCase();
+const keyOf=id=>[...id].map(c=>c.codePointAt(0).toString(36)).join('-');
+const logPath=(k,d,n)=>`logs/${k}_${d}${n>1?'_'+n:''}`;
+async function save(X){
+ const S=X.S;if(X.busy||S.off)return;X.busy=true;
+ while(X.changed){
+  const c=X.dirty;X.dirty={};X.changed=false;
+  try{
+   const ref=db.doc(logPath(S.key,S.date,X.n)),d={sid:S.sid,date:S.date,b:X.n,last:Date.now(),c,s:{[S.start]:{e:X.end||Date.now(),p:Math.round(X.p),t:structuredClone(X.tr)}}};
+   await ref.merge(d);
+   if(X===B&&X.bad){X.bad=false;$('msg').textContent=''}
+  }catch(e){
+   X.dirty={...c,...X.dirty};X.changed=X.bad=true;
+   if(X===B)$('msg').textContent='기록이 아직 저장되지 않았어요. 선생님께 알려 주세요.';
+   setTimeout(()=>{X.busy=false;save(X)},8000);return;
+  }
+ }
+ X.busy=false;
+}
+
+// ---- 표지와 책 고르기 ----
+const say=t=>$('lmsg').textContent=t,ask=on=>{$('yn').hidden=!on;$('go').hidden=on;$('sid').readOnly=on};
+let tries=0,pending='';
+function enter(sid,logs,off){
+ me={sid,key:keyOf(sid),date:day(),start:Date.now(),off,books:{}};
+ for(const n of[1,2,3])me.books[n]={n,S:me,done:{...logs[n-1]},dirty:{},tr:{},p:0,end:0};
+ rate=1;three=true;$('three').setAttribute('aria-pressed',true);$$('.who b').forEach(b=>b.textContent=sid);
+ books();idle();
+}
+function books(){
+ a.pause();clock(false);if(B)save(B);B=null;
+ $('hi').textContent=me.off?'지금은 기록이 저장되지 않아요.':`${me.sid}, 반가워요.`;
+ $('shelf').innerHTML=[1,2,3].map(n=>{const c=Object.values(me.books[n].done).filter(x=>x>=3).length;return `<button data-b="${n}" style="--k:${BOOK[n].k}"><svg viewBox="0 0 120 120" aria-hidden="true" style="--k:#fffaf0"><use href="#spk"/></svg><b>${n}</b><span>Writing Monster</span><small>${!BOOK[n].ready?'음성 준비 중':c?`오늘 ${c}개 다 들었어요`:'시작하기'}</small></button>`}).join('');
+ view('books');
+}
+$('shelf').onclick=e=>{const b=e.target.closest('[data-b]');if(b)openBook(+b.dataset.b)};
+$('back').onclick=books;
+function leave(){a.pause();clock(false);if(B)save(B);B=me=null;$('sid').value='';ask(false);say('');view('cover');$('sid').focus()}
+$$('.out').forEach(b=>b.onclick=leave);
+async function login(sid,isNew,book){
+ $('go').disabled=true;say('확인하고 있어요.');
+ try{
+  if(!await limit(dbReady))throw{code:'off'};
+  const k=keyOf(sid),ref=db.doc('students/'+k),st=await limit(ref.get());
+  if(!st.exists&&!isNew){pending=sid;say(`처음 쓰는 아이디예요. "${sid}" 맞나요?`);ask(true);$('yes').focus();return}
+  if(!st.exists)await limit(ref.set({sid,first:Date.now()}));
+  const L=await limit(Promise.all([1,2,3].map(n=>db.doc(logPath(k,day(),n)).get())));
+  tries=0;say('');ask(false);enter(sid,L.map(x=>x.exists?x.data().c:{}),false);if(book)openBook(book);
+ }catch(e){
+  ask(false);
+  if(++tries>1){tries=0;say('');enter(sid,[{},{},{}],true)}
+  else say('기록 저장소에 연결하지 못했어요. 시작을 한 번 더 누르면 기록 없이 들을 수 있어요.');
+ }finally{$('go').disabled=false}
+}
+$('f').onsubmit=e=>{e.preventDefault();if(!$('yn').hidden||$('go').disabled)return;const v=clean($('sid').value);if(!v)return say('아이디를 써 주세요.');login(v,false)};
+$('yes').onclick=()=>login(pending,true);
+$('no').onclick=()=>{ask(false);say('');$('sid').focus();$('sid').select()};
+// 가만히 두면 처음 화면으로: 학생 10분, 선생님 5분
+let timer;const idle=()=>{clearTimeout(timer);if(me)timer=setTimeout(()=>a.paused?leave():idle(),600000);else if(cur$()==='teacher')timer=setTimeout(exit,300000)};
+for(const t of['pointerdown','keydown'])addEventListener(t,idle);
+
+// ---- 선생님 로그인: 허락된 구글 계정만 기록을 읽을 수 있게 저장소 규칙으로 막는다 ----
+// 버튼을 누르자마자 창이 뜨도록 미리 불러 둔다
+const authReady=dbReady.then(async()=>{if(!db)return;A=await import(V+'firebase-auth.js');auth=A.getAuth(db.app);await A.setPersistence(auth,A.inMemoryPersistence)}).catch(()=>{});
+async function login2(){
+ $('tbtn').disabled=true;say('');
+ try{
+  if(!await limit(dbReady))throw{code:'off'};
+  await limit(authReady);if(!auth)throw{code:'off'};
+  const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  await A.signInWithPopup(auth,p);teacher();
+ }catch(e){
+  if(e?.code==='auth/popup-blocked')say('로그인 창이 막혔어요. 주소창의 팝업 차단을 풀고 다시 눌러 주세요.');
+  else if(!/popup-closed|cancelled/.test(e?.code||''))say('로그인하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
+ }finally{$('tbtn').disabled=false}
+}
+$('tbtn').onclick=login2;
+
+// ---- 선생님 화면 ----
+let logs=null,studs=null,range='0',stop=[],slow;const list=$('list'),open=new Map();
+const back=n=>{const d=new Date();d.setDate(d.getDate()-n);return day(d)};
+const md=s=>{const[,m,d]=s.split('-');return `${+m}월 ${+d}일`},hm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+const mins=ms=>{const m=Math.round(ms/60000);return m<1?'1분 미만':m<60?m+'분':`${Math.floor(m/60)}시간${m%60?` ${m%60}분`:''}`};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function shown(){
+ if(!logs||!studs)return;
+ const from=back(+range),m=new Map(),get=id=>{if(!m.has(id))m.set(id,{sid:id,b:{},at:{},ses:new Map(),last:0});return m.get(id)};
+ for(const s of studs)get(String(s.sid));
+ for(const l of logs){if(l.date<from)continue;const s=get(String(l.sid)),n=+l.b||1,c=s.b[n]??={};
+  for(const k in l.c)c[k]=(c[k]||0)+(+l.c[k]||0);s.last=Math.max(s.last,+l.last||0);
+  for(const k in l.s||{}){const q=l.s[k],x=s.ses.get(k)||{date:l.date,a:+k,e:+k,p:0,b:[],t:[]};for(const i in q.t||{}){const y=q.t[i];x.t.push({n,i:+i,a:+y.a||0,c:+y.c||0});const z=s.at[n]??={};z[i]=Math.max(z[i]||0,+y.a||0)}x.e=Math.max(x.e,+q.e||0);x.p+=+q.p||0;x.b.push(n);s.ses.set(k,x)}}
+ const rows=[...m.values()].sort((x,y)=>y.last-x.last||x.sid.localeCompare(y.sid,'ko'));
+ $('tmsg').textContent=rows.length?'':'아직 기록이 없어요. 학생이 아이디로 시작하면 여기에 나타나요.';
+ if(document.activeElement?.closest?.('.ask'))return;
+ list.replaceChildren(...rows.map(s=>{
+  const r=el('section','st'),L=el('div'),R=el('div');r.append(L,R);L.append(el('h3','',s.sid));
+  const ses=[...s.ses.values()].sort((x,y)=>y.a-x.a);
+  if(!s.last)L.append(el('p','','이 기간에 들은 기록이 없어요.'));
+  else{
+   if(ses.length){L.append(el('p','t','학습한 시간 '+mins(ses.reduce((t,x)=>t+x.e-x.a,0))),el('p','','소리를 들은 시간 '+mins(ses.reduce((t,x)=>t+x.p*1000,0))));
+    const d=el('details');d.append(el('summary','','들은 시간과 번호 보기'));d.open=open.get(s.sid)??range==='0';d.firstChild.onclick=()=>open.set(s.sid,!d.open);
+    for(const x of ses){const bs=[...new Set(x.b)].sort(),u=el('ul');
+     d.append(el('h4','',`${md(x.date)} ${hm(x.a)}~${hm(x.e)} (${mins(x.e-x.a)})${x.t.length?'':`, 책 ${bs.join(', ')}`}`));
+     u.append(...x.t.sort((p,q)=>p.a-q.a).map(y=>{const l=el('li');l.append(el('time','',hm(y.a)),el('b','',`책 ${y.n}  ${two(y.i)}번`),el('span','',PART[(y.i-1)%3]),el('em',y.c?'':'no',y.c?`${y.c}번 들음`:'끝까지 안 들음'));return l}));
+     d.append(u)}
+    r.append(d)}
+   else L.append(el('p','',`마지막 ${md(day(new Date(s.last)))} ${hm(s.last)}, 시간 기록 전`));
+  }
+  for(const n of Object.keys(s.b).sort()){const c=s.b[n],k=el('div','bk'),g=el('div','cells'),full=Object.values(c).filter(x=>x>=3).length;
+   for(let i=1;i<=30;i++){const v=c[i]||0,x=el('span','l'+Math.min(3,v),two(i));const w=s.at[n]?.[i];if(w){const D=new Date(w);if(range!=='0')x.append(el('small','',`${D.getMonth()+1}/${D.getDate()}`));x.append(el('small','',`${D.getHours()%12||12}:${two(D.getMinutes())}`))}x.title=`${i}번: ${v}번 들음${w?`, ${md(day(new Date(w)))} ${hm(w)}`:''}`;g.append(x)}
+   k.append(el('p','',`책 ${n}: 3번 다 들음 ${full}개`),g);R.append(k)}
+  const del=el('button','del','기록 지우기');L.append(del);
+  del.onclick=()=>{
+   del.hidden=true;const q=el('div','ask');q.innerHTML='<input type="text" aria-label="지울 아이디 확인" placeholder="아이디를 똑같이 쓰세요"><button class="dark">모두 지우기</button><button class="line">취소</button>';
+   const[inp,ok,no]=q.children;r.append(q);inp.focus();no.onclick=()=>{q.remove();del.hidden=false};
+   ok.onclick=async()=>{if(clean(inp.value)!==s.sid){inp.value='';inp.placeholder='아이디가 달라요';inp.focus();return}
+    ok.disabled=true;try{for(;;){const o=await limit(db.collection('logs').where('sid','==',s.sid).limit(100).get());if(!o.docs.length)break;for(const x of o.docs)await db.doc('logs/'+x.id).delete()}await db.doc('students/'+keyOf(s.sid)).delete();q.remove();shown()}catch(err){ok.disabled=false;ok.textContent='실패, 다시 누르기'}};
+  };
+  return r}));
+}
+const mark=()=>$$('#range button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===range));
+function close(){clearTimeout(slow);stop.forEach(f=>f());stop=[];logs=studs=null;open.clear();list.replaceChildren()}
+function exit(){close();if(auth)A.signOut(auth).catch(()=>{});view('cover')}
+function teacher(){
+ close();view('teacher');mark();idle();$('tmsg').textContent='기록을 불러오고 있어요.';
+ slow=setTimeout(()=>{if(!logs||!studs)$('tmsg').textContent='기록을 불러오지 못했어요. 인터넷을 확인해 주세요.'},10000);
+ const bad=e=>{close();$('tmsg').textContent=e?.code==='permission-denied'?'이 구글 계정으로는 기록을 볼 수 없어요. 나가기를 누르고 선생님 계정으로 로그인해 주세요.':'기록을 불러오지 못했어요. 나갔다가 다시 들어와 주세요.'};
+ stop=[db.collection('logs').where('date','>=',back(29)).orderBy('date','desc').limit(1000).onSnapshot(q=>{logs=q.docs.map(x=>x.data());shown()},bad),
+  db.collection('students').limit(1000).onSnapshot(q=>{studs=q.docs.map(x=>x.data());shown()},bad)];
+}
+$('range').onclick=e=>{const b=e.target.closest('button');if(b){range=b.dataset.d;mark();shown()}};
+$('tback').onclick=exit;
+
+// ---- 학원 암호: 음성을 푸는 열쇠와 기록 저장 위치를 만든다. 암호 자체는 저장하지 않는다 ----
+const b64=u=>btoa(String.fromCharCode(...u)),un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function unlock(k){AES=await crypto.subtle.importKey('raw',k.slice(0,32),'AES-GCM',false,['decrypt']);await open_('audio/check.bin');TOK=[...k.slice(32,48)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('gf').onsubmit=async e=>{
+ e.preventDefault();if($('ggo').disabled)return;const v=$('gate').value.replace(/[\s-]/g,'').toLowerCase();if(!v)return;
+ $('ggo').disabled=true;$('gmsg').textContent='확인하고 있어요.';
+ try{const T=new TextEncoder(),k=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:T.encode('writing-monster-v1'),iterations:600000},await crypto.subtle.importKey('raw',T.encode(v),'PBKDF2',false,['deriveBits']),512));
+  await unlock(k);try{localStorage.setItem('wm-key',b64(k))}catch(x){}$('gate').value='';$('gmsg').textContent='';view('cover');$('sid').focus();
+ }catch(x){$('gmsg').textContent=x===0||x instanceof TypeError?'인터넷 연결을 확인하고 다시 눌러 주세요.':'암호가 달라요. 다시 써 주세요.'}
+ $('ggo').disabled=false;
+};
+let saved=null;try{saved=localStorage.getItem('wm-key')}catch(e){}
+if(saved){view('cover');unlock(un(saved)).catch(e=>{if(e===0||e instanceof TypeError)say('인터넷 연결을 확인해 주세요.');else{try{localStorage.removeItem('wm-key')}catch(x){}view('gate')}})}
+}
+</script>
+</body>
+</html>
