@@ -339,7 +339,9 @@ async function unlock(k){AES=await crypto.subtle.importKey('raw',k.slice(0,32),'
 $('gf').onsubmit=async e=>{
  e.preventDefault();if($('ggo').disabled)return;const v=$('gate').value.replace(/[\s-]/g,'').toLowerCase();if(!v)return;
  $('ggo').disabled=true;$('gmsg').textContent='확인하고 있어요.';
- try{const T=new TextEncoder(),k=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:T.encode('writing-monster-v1'),iterations:600000},await crypto.subtle.importKey('raw',T.encode(v),'PBKDF2',false,['deriveBits']),512));
+ try{const T=new TextEncoder(),f=await fetch('audio/key.bin',{cache:'no-cache'});if(!f.ok)throw 0;
+  const b=new Uint8Array(await f.arrayBuffer()),w=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:T.encode('writing-monster-gate-v2'),iterations:2000000},await crypto.subtle.importKey('raw',T.encode(v),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+  const k=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},w,b.subarray(12)));
   await unlock(k);try{localStorage.setItem('wm-key',b64(k))}catch(x){}$('gate').value='';$('gmsg').textContent='';view('cover');$('sid').focus();
  }catch(x){$('gmsg').textContent=x===0||x instanceof TypeError?'인터넷 연결을 확인하고 다시 눌러 주세요.':'암호가 달라요. 다시 써 주세요.'}
  $('ggo').disabled=false;
