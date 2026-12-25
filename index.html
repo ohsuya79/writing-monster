@@ -107,6 +107,7 @@ article button:disabled{background:light-dark(#e6e0ef,#54437f);color:var(--ink);
 .head h1{font-size:34px;margin-right:auto}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px}.seg button{border-radius:11px;min-height:44px;padding:4px 14px}
 .seg [aria-pressed=true]{background:#2b1a4d;color:#fff}
+#xmsg:empty{display:none}#xmsg{margin-bottom:10px}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;margin-bottom:14px}
 .leg span::before{content:"";display:inline-block;width:16px;height:16px;border-radius:5px;margin-right:6px;vertical-align:-3px;background:var(--x);border:1px solid #2b1a4d}
 .st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px 22px;background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:12px}
@@ -130,9 +131,9 @@ details time{flex:none;width:76px;font-variant-numeric:tabular-nums}details li b
 </style>
 <section class="v-gate wrap gate"><form id="gf"><label for="gate">학원 암호를 쓰세요</label><p>이 컴퓨터에서 처음 한 번만 넣으면 돼요.</p><input id="gate" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go" id="ggo">확인</button><p id="gmsg" class="msg" role="status"></p></form></section>
 <main class="v-teacher wrap">
-<div class="head"><h1>학습 기록</h1><div class="seg" id="range"><button data-d="0">오늘</button><button data-d="6">7일</button><button data-d="29">30일</button></div><button class="dark" id="tback">나가기</button></div>
+<div class="head"><h1>학습 기록</h1><div class="seg" id="range"><button data-d="0">오늘</button><button data-d="6">7일</button><button data-d="29">30일</button></div><button class="line" id="xls">엑셀로 내려받기</button><button class="dark" id="tback">나가기</button></div>
 <div class="leg"><b>교재 번호와 마지막으로 들은 시간</b><span style="--x:#ffe99a">1번</span><span style="--x:#ffb84d">2번</span><span style="--x:light-dark(#2b1a4d,#fff4d6)">3번 이상</span></div>
-<p id="tmsg" role="status"></p><div id="list"></div>
+<p id="xmsg" role="status"></p><p id="tmsg" role="status"></p><div id="list"></div>
 </main>
 <script type="module">
 {
@@ -321,7 +322,7 @@ function shown(){
   return r}));
 }
 const mark=()=>$$('#range button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===range));
-function close(){clearTimeout(slow);stop.forEach(f=>f());stop=[];logs=studs=null;open.clear();list.replaceChildren()}
+function close(){$('xmsg').textContent='';clearTimeout(slow);stop.forEach(f=>f());stop=[];logs=studs=null;open.clear();list.replaceChildren()}
 function exit(){close();if(auth)A.signOut(auth).catch(()=>{});view('cover')}
 function teacher(){
  close();view('teacher');mark();idle();$('tmsg').textContent='기록을 불러오고 있어요.';
@@ -332,6 +333,28 @@ function teacher(){
 }
 $('range').onclick=e=>{const b=e.target.closest('button');if(b){range=b.dataset.d;mark();shown()}};
 $('tback').onclick=exit;
+// 엑셀: 화면에 보이는 기간과 상관없이 모든 기록을 두 장으로 정리한다
+$('xls').onclick=async()=>{
+ const m=t=>$('xmsg').textContent=t;$('xls').disabled=true;m('엑셀 파일을 만들고 있어요.');
+ try{
+  const[X,q]=await limit(Promise.all([import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/xlsx.mjs'),db.collection('logs').get()]),60000);
+  const all=q.docs.map(d=>d.data()).filter(l=>l&&l.sid),rows=[],ses=new Map(),min=ms=>Math.round(ms/6000)/10;
+  const at=t=>{const d=new Date(t);return `${two(d.getHours())}:${two(d.getMinutes())}`};
+  for(const l of all){const n=+l.b||1;for(const k in l.s||{}){
+   const v=l.s[k],id=l.sid+'|'+k,z=ses.get(id)||{d:l.date,sid:l.sid,a:+k,e:+k,p:0,b:new Set(),t:0,f:0};
+   z.e=Math.max(z.e,+v.e||0);z.p+=+v.p||0;z.b.add(n);
+   for(const i in v.t||{}){const y=v.t[i],c=+y.c||0,u=Math.floor((i-1)/3),j=(i-1)%3;z.t++;if(c>=3)z.f++;rows.push([l.date,l.sid,at(+y.a||+k),n,+i,`Unit ${u+1} ${BOOK[n]?.u[u]||''}`,PART[j],PAGE[u]+j*2,c])}
+   ses.set(id,z)}}
+  const by=(x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:String(x[1]).localeCompare(String(y[1]),'ko')||(x[2]<y[2]?-1:x[2]>y[2]?1:0);
+  const sum=[...ses.values()].map(z=>[z.d,z.sid,at(z.a),at(z.e),min(z.e-z.a),min(z.p*1000),[...z.b].sort().join(', '),z.t,z.f]).sort(by);
+  if(!sum.length)return m('아직 내려받을 기록이 없어요.');
+  const wb=X.utils.book_new(),add=(name,head,body,w)=>{const g=X.utils.aoa_to_sheet([head,...body]);g['!cols']=w.map(wch=>({wch}));g['!autofilter']={ref:g['!ref']};X.utils.book_append_sheet(wb,g,name)};
+  add('학습 요약',['날짜','아이디','시작','마지막','학습한 시간(분)','소리를 들은 시간(분)','책','들은 번호 수','3번 이상 들은 번호 수'],sum,[12,14,8,8,16,20,8,13,22]);
+  add('트랙별 기록',['날짜','아이디','들은 시각','책','번호','유닛','구분','쪽','끝까지 들은 횟수'],rows.sort(by),[12,14,10,6,6,32,8,6,17]);
+  X.writeFile(wb,`Writing Monster 학습기록 ${day()}.xlsx`);m(`기록 ${sum.length}건을 엑셀 파일로 받았어요. 다운로드 폴더를 확인해 주세요.`);
+ }catch(e){m('엑셀 파일을 만들지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.')}
+ finally{$('xls').disabled=false}
+};
 
 // ---- 학원 암호: 음성을 푸는 열쇠와 기록 저장 위치를 만든다. 암호 자체는 저장하지 않는다 ----
 const b64=u=>btoa(String.fromCharCode(...u)),un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
